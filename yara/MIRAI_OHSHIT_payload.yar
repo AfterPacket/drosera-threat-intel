@@ -54,7 +54,7 @@ rule MIRAI_OHSHIT_payload
         $d2 = "cdn-edge-updates.hostcloud-eu.net" ascii
         $d3 = "mgmt-panel.serverstats-daemon.com" ascii
         $d4 = "sync.softwaremirror.workers.dev" ascii
-        $d5 = "glibc.malloc.top" ascii
+        $d5 = "grpc.internal-telemetry.svc.cluster.local" ascii
         $d6 = "control.tor2web-relay-fast.onion" ascii
 
         /* C2 IPs, compiled in alongside the domains */
@@ -82,7 +82,19 @@ rule MIRAI_OHSHIT_payload
          * (Cloudflare) all appear in these binaries and would drag in
          * unrelated software. Nor on the 20 Referer domains recovered from
          * the XOR region -- they are google.com, facebook.com and similar,
-         * and matching them would fire on ordinary software. */
+         * and matching them would fire on ordinary software.
+         *
+         * CORRECTION (fix/issue-2): $d5 was originally "glibc.malloc.top",
+         * which only appears in the payloads as the glibc tunable string
+         * "glibc.malloc.top_pad" (confirmed: bytes immediately following the
+         * match are always "_pad\0" across all 7 builds). The string is never
+         * null-terminated as a standalone domain. The actual 5th C2 domain
+         * in the config block is "grpc.internal-telemetry.svc.cluster.local",
+         * a Kubernetes-service-spoofing hostname confirmed null-terminated in
+         * all 7 builds. The old $d5 caused a false positive on any statically
+         * linked glibc binary (as reported: github.com/AfterPacket/
+         * drosera-threat-intel/issues/2). No other strings are changed.
+         * Detection coverage over all 7 captured OHSHIT payloads is preserved. */
 
     condition:
         uint32be(0) == 0x7F454C46 and

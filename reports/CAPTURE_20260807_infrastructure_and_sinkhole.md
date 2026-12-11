@@ -56,11 +56,19 @@ never captured.
 | `api-relay-3.metrics-collector.io` | `metrics-collector.io` | Registrar/registry — `.io` |
 | `cdn-edge-updates.hostcloud-eu.net` | `hostcloud-eu.net` | Registrar — `.net` |
 | `mgmt-panel.serverstats-daemon.com` | `serverstats-daemon.com` | Registrar — `.com` |
-| `glibc.malloc.top` | `malloc.top` | Registrar — `.top` |
+| `grpc.internal-telemetry.svc.cluster.local` | n/a — `.local` does not resolve globally | Not sinkholable |
 | `sync.softwaremirror.workers.dev` | `workers.dev` | **Cloudflare abuse only** |
 
+> **Correction (fix/issue-2):** `glibc.malloc.top` was originally listed as
+> the 5th C2 domain. It only appears in the payloads as the glibc tunable
+> `glibc.malloc.top_pad` and is never null-terminated as a standalone domain.
+> The actual 5th C2 is `grpc.internal-telemetry.svc.cluster.local`, a
+> Kubernetes-service-spoofing `.local` name. It does not resolve globally
+> and therefore has no sinkhole route; it is a name that only resolves inside
+> a Kubernetes cluster's internal DNS. The sinkhole row above reflects this.
+
 Every name impersonates ordinary infrastructure — a metrics collector, CDN edge
-updates, a stats daemon, a software mirror, and (audaciously) glibc's allocator.
+updates, a stats daemon, a software mirror, and a Kubernetes internal service.
 
 > **Recommendation.** Seizing or sinkholing the four attacker-owned apexes is
 > the single highest-leverage action available against this capture. One action

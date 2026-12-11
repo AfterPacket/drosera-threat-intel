@@ -67,13 +67,22 @@ detection string.
 **Payload C2 set**, identical across all seven builds (plaintext):
 
 ```
-api-relay-3.metrics-collector.io      45.61.161.207
-cdn-edge-updates.hostcloud-eu.net     45.83.140.28
-mgmt-panel.serverstats-daemon.com     5.101.221.87
-sync.softwaremirror.workers.dev       51.15.68.114
-glibc.malloc.top                      94.130.53.201
-control.tor2web-relay-fast.onion      195.201.24.6
+api-relay-3.metrics-collector.io              45.61.161.207
+cdn-edge-updates.hostcloud-eu.net             45.83.140.28
+mgmt-panel.serverstats-daemon.com             5.101.221.87
+sync.softwaremirror.workers.dev               51.15.68.114
+grpc.internal-telemetry.svc.cluster.local     94.130.53.201
+control.tor2web-relay-fast.onion              195.201.24.6
 ```
+
+> **Correction (fix/issue-2):** the original analysis listed `glibc.malloc.top`
+> as the 5th C2 domain. Byte-level inspection of all 7 payloads shows that
+> string only appears as the glibc tunable `glibc.malloc.top_pad` (always
+> followed by `_pad\0`); it is never null-terminated as a standalone domain.
+> The actual 5th domain in the config block is
+> `grpc.internal-telemetry.svc.cluster.local`, confirmed null-terminated in
+> all 7 builds. The YARA rule, blocklist and IOC feed are updated accordingly.
+> See: https://github.com/AfterPacket/drosera-threat-intel/issues/2
 
 **Obfuscated config**, XOR 0x22 — see §4.3.
 
@@ -138,7 +147,7 @@ are 0.7–1.4 MB and statically link a TLS stack and full SSH client. Treat as a
 substantially reworked fork, not a stock recompile.
 
 The C2 naming convention — every name impersonating ordinary infrastructure
-(metrics collector, CDN edge, stats daemon, software mirror, glibc allocator) —
+(metrics collector, CDN edge, stats daemon, software mirror, Kubernetes internal service) —
 is consistent across the set and is itself an attribution signal.
 
 ## 8. Phase 7 — Host detection
@@ -151,7 +160,8 @@ find / -name "WTF" -type f 2>/dev/null
 grep -iE "accepted|failed" /var/log/auth.log | tail -200
 ```
 
-Network: DNS lookups for any of the five C2 FQDNs (Suricata 9001005–9001009);
+Network: DNS lookups for any of the five C2 FQDNs (Suricata 9001005–9001009;
+note `glibc.malloc.top` is corrected to `grpc.internal-telemetry.svc.cluster.local`);
 `//bot.` in a URI (9001002); L7 flood indicators (9001011/9001012, thresholded).
 
 ## 9. Phase 8 — MITRE ATT&CK

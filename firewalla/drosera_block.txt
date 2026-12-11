@@ -103,7 +103,7 @@ api-relay-3.metrics-collector.io
 cdn-edge-updates.hostcloud-eu.net
 mgmt-panel.serverstats-daemon.com
 sync.softwaremirror.workers.dev
-glibc.malloc.top
+grpc.internal-telemetry.svc.cluster.local
 #
 # Also present, NOT listed above — cannot be blocked at DNS/IP layer:
 #   control.tor2web-relay-fast.onion
@@ -111,12 +111,22 @@ glibc.malloc.top
 # tor2web gateways instead if this matters in your estate.
 #
 # CONSIDER, not included here: the apex domains metrics-collector.io,
-# hostcloud-eu.net, serverstats-daemon.com and malloc.top are very likely
-# wholly attacker-owned, and blocking the apex would survive subdomain
-# rotation. They are omitted because that is not verified and this is a
-# public feed. Verify registration before blocking an apex.
+# hostcloud-eu.net and serverstats-daemon.com are very likely wholly
+# attacker-owned; blocking the apex would survive subdomain rotation.
+# They are omitted because that is not verified and this is a public feed.
+# Verify registration before blocking an apex.
 # Do NOT block the apex workers.dev — that is Cloudflare Workers, shared
 # infrastructure. Only the specific subdomain above is attacker-controlled.
+#
+# CORRECTION (fix/issue-2): "glibc.malloc.top" was previously listed as
+# a MIRAI_OHSHIT C2 domain. Byte-level inspection of all 7 ELF payloads
+# shows it only appears as the glibc tunable "glibc.malloc.top_pad"
+# (bytes after the string are always "_pad\0"); it is NEVER null-terminated
+# as a standalone domain in any build. The actual 5th C2 in the config
+# block is "grpc.internal-telemetry.svc.cluster.local" (a Kubernetes-
+# service-spoofing domain, confirmed null-terminated in all 7 builds).
+# The entry above is corrected accordingly; blocklist count stays at 48.
+# See: github.com/AfterPacket/drosera-threat-intel/issues/2
 
 # ── MIRAI_OHSHIT — C2 IPs (HIGH — hardcoded in all 7 ELF payloads) ──
 45.61.161.207
