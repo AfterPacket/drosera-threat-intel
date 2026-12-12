@@ -85,9 +85,13 @@ alert dns $HOME_NET any -> any any ( \
   metadata:affected_product Any, created_at 2026-08-07, tag MIRAI_OHSHIT; \
 )
 
+# CORRECTION (fix/issue-2): "glibc.malloc.top" was previously matched here.
+# It is a glibc tunable name, not a C2 domain. The actual 5th C2 domain is
+# "grpc.internal-telemetry.svc.cluster.local", confirmed null-terminated in
+# all 7 ELF payloads. Rule updated; SID 9001009 is reused (same slot).
 alert dns $HOME_NET any -> any any ( \
-  msg:"ET MALWARE MIRAI_OHSHIT C2 domain lookup (glibc.malloc.top)"; \
-  dns.query; content:"glibc.malloc.top"; nocase; isdataat:!1,relative; \
+  msg:"ET MALWARE MIRAI_OHSHIT C2 domain lookup (grpc.internal-telemetry.svc.cluster.local)"; \
+  dns.query; content:"grpc.internal-telemetry.svc.cluster.local"; nocase; isdataat:!1,relative; \
   classtype:trojan-activity; \
   sid:9001009; rev:1; \
   metadata:affected_product Any, created_at 2026-08-07, tag MIRAI_OHSHIT; \

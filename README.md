@@ -109,13 +109,19 @@ architecture builds — so the same indicators cover the eight architectures the
 loader fetches but we never captured:
 
 ```
-api-relay-3.metrics-collector.io     mgmt-panel.serverstats-daemon.com
-cdn-edge-updates.hostcloud-eu.net    sync.softwaremirror.workers.dev
-glibc.malloc.top                     control.tor2web-relay-fast.onion
+api-relay-3.metrics-collector.io              mgmt-panel.serverstats-daemon.com
+cdn-edge-updates.hostcloud-eu.net             sync.softwaremirror.workers.dev
+grpc.internal-telemetry.svc.cluster.local     control.tor2web-relay-fast.onion
 ```
 
+> **Correction (fix/issue-2):** `glibc.malloc.top` was originally listed here.
+> It only appears in the payloads as the glibc tunable `glibc.malloc.top_pad`
+> and is never a null-terminated standalone domain. The actual 5th C2 is
+> `grpc.internal-telemetry.svc.cluster.local`. See
+> https://github.com/AfterPacket/drosera-threat-intel/issues/2
+
 Every one impersonates ordinary infrastructure — a metrics collector, CDN edge
-updates, a server stats daemon, a software mirror, glibc's allocator. The
+updates, a server stats daemon, a software mirror, a Kubernetes internal service. The
 `.onion` is recorded but not blocklisted: it does not resolve through normal DNS.
 
 **Deliberately excluded from the blocklist**, though present in the same

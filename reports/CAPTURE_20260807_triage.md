@@ -222,8 +222,14 @@ multiple labels. `tools/binstrings.py --ioc` now does exactly this.
 **MIRAI_OHSHIT — 5 blockable C2 domains + 1 Tor, identical in all 7 builds:**
 `api-relay-3.metrics-collector.io`, `cdn-edge-updates.hostcloud-eu.net`,
 `mgmt-panel.serverstats-daemon.com`, `sync.softwaremirror.workers.dev`,
-`glibc.malloc.top`, and `control.tor2web-relay-fast.onion` (not blocklisted —
-.onion does not resolve through normal DNS). Plus 6 compiled-in C2 IPs.
+`grpc.internal-telemetry.svc.cluster.local`, and `control.tor2web-relay-fast.onion`
+(not blocklisted — .onion does not resolve through normal DNS). Plus 6 C2 IPs.
+
+> **Correction (fix/issue-2):** `glibc.malloc.top` was originally listed here.
+> It only appears in the payloads as the glibc tunable `glibc.malloc.top_pad`
+> and is never null-terminated as a standalone C2 domain. The actual 5th C2 is
+> `grpc.internal-telemetry.svc.cluster.local`. See
+> https://github.com/AfterPacket/drosera-threat-intel/issues/2
 
 Because the set is identical across ARM, ARM7, SH4, MIPS, i686, PPC and x86-64,
 these indicators cover the 9 architectures the loader fetches that were never

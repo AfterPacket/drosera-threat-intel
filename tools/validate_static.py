@@ -114,7 +114,9 @@ def main():
               b'www.ikindalikemenbutonlyontuesday.com',
               b'wget curl chmod 777 /tmp /bins/net.arc',
               b'legitimate provisioning documentation',
-              b'http://44.210.140.205/bins http://160.119.66.206/bins/net.arm7']
+              b'http://44.210.140.205/bins http://160.119.66.206/bins/net.arm7',
+              # fix/issue-2: glibc tunable must not match the corrected $d5
+              b'\x7fELF' + b'\x00' * 100 + b'glibc.malloc.top_pad' + b'\x00' * 100]
     for data in benign:
         assert all(not compiled[name].match(data=data) for name in INTENDED)
     mutations = {
